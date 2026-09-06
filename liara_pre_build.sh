@@ -1,3 +1,4 @@
 #!/bin/sh
+npm install @rollup/rollup-linux-x64-gnu@4.63.1 --no-save --include=optional --no-audit --no-fund
 chmod +x node_modules/.bin/*
 chmod +x frontend/node_modules/.bin/* 2>/dev/null || true
