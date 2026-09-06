@@ -1,4 +1,4 @@
-ï»¿import express from 'express';
+import express from 'express';
 import cookieParser from 'cookie-parser';
 import morgan from 'morgan';
 import path from 'node:path';
@@ -46,19 +46,19 @@ app.get('*', (req, res, next) => {
 app.use(notFoundHandler);
 app.use(errorHandler);
 
-app.listen(env.port, () => {
+app.listen(env.port, '0.0.0.0', () => {
   console.log(`FateSilver backend listening on port ${env.port} (${env.nodeEnv})`);
 
   if (!env.meliPayamak.isConfigured) {
-    console.warn('MeliPayamak is not configured â€” SMS features will report as unavailable.');
+    console.warn('MeliPayamak is not configured — SMS features will report as unavailable.');
   }
 
   if (!env.smtp.isConfigured) {
-    console.warn('SMTP is not configured â€” email features will report as unavailable.');
+    console.warn('SMTP is not configured — email features will report as unavailable.');
   }
 
   if (!env.silverPrice.isConfigured) {
-    console.warn('No silver price provider configured â€” market prices will report as unavailable.');
+    console.warn('No silver price provider configured — market prices will report as unavailable.');
   }
 });
 
