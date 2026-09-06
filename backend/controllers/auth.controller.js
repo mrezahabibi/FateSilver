@@ -1,4 +1,4 @@
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 import { query, withTransaction } from '../config/db.js';
 import { env } from '../config/env.js';
 import {
