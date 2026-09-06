@@ -1,0 +1,78 @@
+﻿@import url("https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #07070a;
+    font-family: "Vazirmatn", Tahoma, sans-serif;
+  }
+
+  ::selection {
+    background-color: #e9e9ec;
+    color: #07070a;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0b0b10;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #24242e;
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #5c5d68;
+  }
+}
+
+@layer components {
+  .container-fs {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10;
+  }
+
+  .heading-eyebrow {
+    @apply mb-3 inline-block text-xs sm:text-sm tracking-[0.35em] text-silver-400 uppercase;
+    letter-spacing: 0.35em;
+  }
+
+  .heading-title {
+    @apply text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight text-silver-50;
+  }
+
+  .text-sheen {
+    @apply bg-silver-sheen bg-clip-text text-transparent bg-[length:200%_auto];
+    animation: shimmer 6s linear infinite;
+  }
+
+  .card-surface {
+    @apply relative rounded-2xl border border-white/10 bg-gradient-to-b from-ink-800/80 to-ink-900/80 backdrop-blur;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-silver-sheen bg-[length:200%_auto] px-7 py-3 text-sm font-semibold text-ink-950 shadow-silver transition-all duration-300 hover:bg-[length:100%_auto] hover:scale-[1.03] active:scale-[0.98];
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-silver-300/40 px-7 py-3 text-sm font-semibold text-silver-100 transition-all duration-300 hover:border-silver-100 hover:bg-white/5 active:scale-[0.98];
+  }
+
+  .reveal {
+    opacity: 0;
+  }
+
+  .reveal.is-visible {
+    animation: fade-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+}
