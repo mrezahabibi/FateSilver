@@ -28,6 +28,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const frontendDistPath = path.resolve(__dirname, '../frontend/dist');
 
+console.log('Frontend dist path:', frontendDistPath);
+console.log('Frontend assets path:', path.join(frontendDistPath, 'assets'));
+
 app.use(express.static(frontendDistPath));
 
 // React Router fallback.
