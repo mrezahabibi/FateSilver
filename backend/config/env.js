@@ -52,7 +52,16 @@ export const env = {
   )
     .split(',')
     .map((origin) => origin.trim())
-    .filter(Boolean),
+    .filter(Boolean)
+    .concat(
+      optional('NODE_ENV', 'development') === 'production'
+        ? [
+            'https://apo.liara.cloud',
+            'https://fatesilver.ir',
+            'https://www.fatesilver.ir',
+          ]
+        : []
+    ),
 
   databaseUrl: required('DATABASE_URL'),
 
