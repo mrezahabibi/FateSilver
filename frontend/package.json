@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npx tsc -b --pretty false && vite build",
+    "build": "tsc -b --pretty false && vite build",
     "preview": "vite preview",
     "lint": "eslint ."
   },
@@ -31,3 +31,4 @@
     "typescript-eslint": "^8.0.0"
   }
 }
+
