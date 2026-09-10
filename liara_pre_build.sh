@@ -1,30 +1,24 @@
-#!/bin/sh
+﻿#!/bin/sh
 
-echo "=== FATESILVER PRE-BUILD ==="
-echo "Node: $(node -v)"
-echo "NPM: $(npm -v)"
+set -e
 
-echo "=== NPM CONFIG ==="
-npm config list
+echo "=== FATESILVER V34 PRE-BUILD ==="
 
-echo "=== NPMRC FILES ==="
-echo "--- /app/.npmrc ---"
-cat /app/.npmrc 2>/dev/null || true
+echo "=== NODE / NPM ==="
+node -v
+npm -v
 
-echo "--- /root/.npmrc ---"
-cat /root/.npmrc 2>/dev/null || true
+echo "=== CLEAN NODE_MODULES ==="
+rm -rf /app/node_modules
 
-echo "=== PACKAGE CHECK ==="
-echo "--- frontend/package.json ---"
-cat frontend/package.json
+echo "=== INSTALL BACKEND DEPENDENCIES ==="
+npm install --workspace backend --include=prod --ignore-scripts
 
-echo "=== NODE_MODULES ==="
-ls -la node_modules 2>/dev/null | head -40 || true
-ls -la frontend/node_modules 2>/dev/null | head -40 || true
+echo "=== VERIFY EXPRESS ==="
+node -e "console.log(require.resolve('express'))"
 
-echo "=== BIN CHECK ==="
-ls -la node_modules/.bin 2>/dev/null | head -40 || true
-ls -la frontend/node_modules/.bin 2>/dev/null | head -40 || true
+echo "=== VERIFY BACKEND ==="
+cd /app/backend
+node -e "console.log(require.resolve('express'))"
 
-echo "=== PRE-BUILD DONE ==="
-exit 0
+echo "=== V34 PRE-BUILD OK ==="
