@@ -1,4 +1,4 @@
-import { Router } from 'express';
+﻿import { Router } from 'express';
 import { requireAdmin } from '../../middleware/auth.js';
 
 import authRoutes from './auth.routes.js';
@@ -11,6 +11,7 @@ import notificationsRoutes from './notifications.routes.js';
 import smsRoutes from './sms.routes.js';
 import emailRoutes from './email.routes.js';
 import contactRequestsRoutes from './contactRequests.routes.js';
+import customersRoutes from './customers.routes.js';
 import imagesRoutes from './images.routes.js';
 import reportsRoutes from './reports.routes.js';
 import securityRoutes from './security.routes.js';
@@ -33,9 +34,11 @@ router.use('/notifications', requireAdmin, notificationsRoutes);
 router.use('/sms', requireAdmin, smsRoutes);
 router.use('/email', requireAdmin, emailRoutes);
 router.use('/contact-requests', requireAdmin, contactRequestsRoutes);
+router.use('/customers', requireAdmin, customersRoutes);
 router.use('/images', requireAdmin, imagesRoutes);
 router.use('/reports', requireAdmin, reportsRoutes);
 router.use('/security', requireAdmin, securityRoutes);
 router.use('/settings', requireAdmin, settingsRoutes);
 
 export default router;
+

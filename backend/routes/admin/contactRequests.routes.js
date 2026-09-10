@@ -1,10 +1,14 @@
-import { Router } from "express";
-import { notImplemented } from "../../controllers/notImplemented.js";
+﻿import { Router } from "express";
+import {
+  listContactRequests,
+  getContactRequest,
+  updateContactRequestStatus,
+} from "../../controllers/adminContact.controller.js";
 
 const router = Router();
 
-router.get("/", notImplemented("Phase 3 - Leads"));
-router.get("/:id", notImplemented("Phase 3 - Leads"));
-router.put("/:id/status", notImplemented("Phase 3 - Leads"));
+router.get("/", listContactRequests);
+router.get("/:id", getContactRequest);
+router.put("/:id/status", updateContactRequestStatus);
 
 export default router;
