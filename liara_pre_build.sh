@@ -4,10 +4,7 @@ echo "=== FATESILVER PRE-BUILD ==="
 echo "Node: $(node -v)"
 echo "NPM: $(npm -v)"
 
-echo "=== REPAIR FRONTEND DEPENDENCIES ==="
-npm install --workspace frontend --include=dev --no-audit --no-fund
-
-echo "=== TYPESCRIPT CHECK ==="
+echo "=== EXISTING DEPENDENCIES ==="
 npm ls typescript --all || true
 
 echo "ROOT TSC:"
