@@ -17,13 +17,11 @@ interface ApiProduct {
   is_active?: boolean;
 }
 
-
 interface UseProductsState {
   items: Product[];
   loading: boolean;
   error: string | null;
 }
-
 
 function getProductImage(product: ApiProduct): string | undefined {
   if (product.image_url) {
@@ -40,21 +38,15 @@ function getProductImage(product: ApiProduct): string | undefined {
     if (weight === 250) return "/images/products/Silver-250g.png";
   }
 
-
-  if (
-    name.includes("شمش") ||
-    product.category === "bar"
-  ) {
+  if (name.includes("شمش") || product.category === "bar") {
     if (weight === 10) return "/images/products/silver-bar-10g.png";
     if (weight === 50) return "/images/products/silver-bar-50g.png";
     if (weight === 100) return "/images/products/silver-bar-100g.png";
     if (weight === 250) return "/images/products/silver-bar-250g.png";
   }
 
-
   return "/images/products/silver-bar-100g.png";
 }
-
 
 function mapProduct(product: ApiProduct): Product {
   const weight =
@@ -63,9 +55,9 @@ function mapProduct(product: ApiProduct): Product {
       ? Number(product.weight_grams)
       : undefined;
 
-
   return {
     id: product.id,
+    slug: product.slug,
     name: product.name,
 
     image: getProductImage(product),
@@ -83,32 +75,25 @@ function mapProduct(product: ApiProduct): Product {
       product.short_description ??
       undefined,
 
-    specifications:
-      product.specifications ?? {},
+    specifications: product.specifications ?? {},
 
     active: product.is_active,
     isActive: product.is_active,
   };
 }
 
-
-
 export function useProducts(
   category?: string,
   limit = 8
 ): UseProductsState {
-
   const [state, setState] = useState<UseProductsState>({
     items: [],
     loading: true,
     error: null,
   });
 
-
   useEffect(() => {
-
     let cancelled = false;
-
 
     setState((s) => ({
       ...s,
@@ -116,58 +101,42 @@ export function useProducts(
       error: null,
     }));
 
-
     fetchProducts({
       category,
       limit,
     })
-
       .then((res) => {
-
         if (cancelled) return;
-
 
         const items = res.items.map((product) =>
           mapProduct(product as unknown as ApiProduct)
         );
-
 
         setState({
           items,
           loading: false,
           error: null,
         });
-
       })
-
-
       .catch((err: unknown) => {
-
         if (cancelled) return;
-
 
         const message =
           err instanceof ApiError
             ? err.message
             : "دریافت محصولات با خطا مواجه شد.";
 
-
         setState({
           items: [],
           loading: false,
           error: message,
         });
-
       });
-
 
     return () => {
       cancelled = true;
     };
-
-
   }, [category, limit]);
-
 
   return state;
 }

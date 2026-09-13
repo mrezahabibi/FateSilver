@@ -1,14 +1,16 @@
-﻿import { Product } from "../../types/product";
+﻿import { Link } from "react-router-dom";
+import { Product } from "../../types/product";
 
 interface ProductCardProps {
   product: Product;
-  onSelect: (product: Product) => void;
+  onSelect?: (product: Product) => void;
 }
 
 export function ProductCard({ product, onSelect }: ProductCardProps) {
   return (
-    <button
-      onClick={() => onSelect(product)}
+    <Link
+      to={`/products/${product.slug || product.id}`}
+      onClick={() => onSelect?.(product)}
       className="card-surface group flex flex-col overflow-hidden text-right transition-all duration-300 hover:-translate-y-1.5 hover:border-silver-300/30"
     >
       <div className="relative h-72 w-full overflow-hidden bg-ink-800">
@@ -46,6 +48,6 @@ export function ProductCard({ product, onSelect }: ProductCardProps) {
           <span>{product.weight} گرم</span>
         </div>
       </div>
-    </button>
+    </Link>
   );
 }

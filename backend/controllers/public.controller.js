@@ -31,6 +31,8 @@ export async function listProducts(req, res, next) {
 
 export async function getProduct(req, res, next) {
   try {
+    const identifier = req.params.id;
+
     const { rows } = await query(
       `
         SELECT
@@ -48,15 +50,19 @@ export async function getProduct(req, res, next) {
           created_at,
           updated_at
         FROM products
-        WHERE id = $1
+        WHERE (id::text = $1 OR slug = $1)
           AND is_active = true
         LIMIT 1
       `,
-      [req.params.id]
+      [identifier]
     );
 
     if (rows.length === 0) {
-      throw new AppError('محصول موردنظر پیدا نشد.', 404, 'PRODUCT_NOT_FOUND');
+      throw new AppError(
+        'محصول موردنظر پیدا نشد.',
+        404,
+        'PRODUCT_NOT_FOUND'
+      );
     }
 
     res.json({ item: rows[0] });
@@ -65,7 +71,7 @@ export async function getProduct(req, res, next) {
   }
 }
 
-// فعلاً این بخش‌ها در قدم‌های بعدی فعال می‌شوند.
+// News & articles
 export const listNews = async (_req, res) => {
   res.json({ items: [] });
 };
