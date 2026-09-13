@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "fatesilver",
   "version": "1.0.0",
   "private": true,
@@ -7,7 +7,7 @@
     "frontend"
   ],
   "scripts": {
-    "start": "npm run start --workspace backend"
+    "start": "node backend/server.js"
   },
   "engines": {
     "node": ">=24.0.0"

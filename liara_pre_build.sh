@@ -1,24 +1,31 @@
-#!/bin/sh
-
+﻿#!/bin/sh
 set -e
 
-echo "=== FATESILVER V35 PRE-BUILD ==="
-
+echo "=== FATESILVER V37 PRE-BUILD ==="
 echo "=== NODE / NPM ==="
 node -v
 npm -v
 
-echo "=== CLEAN ROOT NODE_MODULES ==="
-rm -rf /app/node_modules
+echo "=== FORCE CLEAN & INSTALL ==="
+rm -rf node_modules backend/node_modules frontend/node_modules
+rm -f package-lock.json
 
-echo "=== CLEAN BACKEND NODE_MODULES ==="
-rm -rf /app/backend/node_modules
+echo "=== RUNNING npm install ==="
+npm install --prefer-offline --no-audit --no-fund
 
-echo "=== INSTALL BACKEND FROM ITS OWN PACKAGE ==="
-cd /app/backend
-npm ci --omit=dev --ignore-scripts
+echo "=== CHECK EXPRESS ==="
+if [ -f node_modules/express/package.json ]; then
+  echo "ROOT EXPRESS: FOUND"
+else
+  echo "ROOT EXPRESS: MISSING"
+fi
 
-echo "=== VERIFY EXPRESS ==="
-node -e "console.log(require.resolve('express'))"
+if [ -f backend/node_modules/express/package.json ] || [ -f node_modules/express/package.json ]; then
+  echo "EXPRESS AVAILABLE"
+else
+  echo "EXPRESS STILL MISSING"
+  ls -la node_modules | head -20
+  exit 1
+fi
 
-echo "=== V35 PRE-BUILD OK ==="
+echo "=== V37 PRE-BUILD DONE ==="

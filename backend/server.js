@@ -27,7 +27,7 @@ app.use(errorHandler);
 app.listen(env.port, '0.0.0.0', () => {
   console.log(`FateSilver backend listening on port ${env.port} (${env.nodeEnv})`);
 
-  if (!env.meliPayamak.isConfigured) {
+  if (!env.smsIr.isConfigured) {
     console.warn('MeliPayamak is not configured — SMS features will report as unavailable.');
   }
 
@@ -41,3 +41,4 @@ app.listen(env.port, '0.0.0.0', () => {
 });
 
 export default app;
+

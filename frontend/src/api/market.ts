@@ -28,9 +28,14 @@ export interface MarketResponse {
 
   silver: {
     usd: number;
-    gramUsd: number;
+    gram990: number;
+    gram925: number;
+    toman990: number;
+    toman925: number;
     iran: number;
-    toman: number;
+    changePercent: number | null;
+    source: string;
+    sourceUrl: string;
   };
 
   updatedAt?: string;

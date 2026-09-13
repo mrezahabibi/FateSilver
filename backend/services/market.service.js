@@ -1,12 +1,12 @@
-﻿
-import { env } from "../config/env.js";
+﻿import { env } from "../config/env.js";
 
 const NERKH_BASE_URL = "https://nerkh-api.ir/api";
 
 const NOBITEX_URL =
   "https://apiv2.nobitex.ir/market/stats";
 
-const TROY_OUNCE_GRAMS = 31.1034768;
+const GTA_SILVER_URL =
+  "https://gtasilver.com/api/silver-price";
 
 async function fetchJson(name, url, options = {}) {
   if (!url) {
@@ -33,19 +33,9 @@ async function fetchJson(name, url, options = {}) {
 
 export async function getMarketData() {
   const nerkhCode = env.nerkh?.apiCode;
-  const commodityApiKey = env.silverPrice?.apiKey;
-  const commodityApiUrl = env.silverPrice?.apiUrl;
 
   if (!nerkhCode) {
     throw new Error("NERKH_API_CODE is missing");
-  }
-
-  if (!commodityApiKey) {
-    throw new Error("COMMODITY_PRICE_API_KEY is missing");
-  }
-
-  if (!commodityApiUrl) {
-    throw new Error("COMMODITY_PRICE_API_URL is missing");
   }
 
   const [
@@ -65,14 +55,8 @@ export async function getMarketData() {
     ),
 
     fetchJson(
-      "COMMODITY SILVER",
-      commodityApiUrl,
-      {
-        headers: {
-          "x-api-key": commodityApiKey,
-          Accept: "application/json",
-        },
-      }
+      "GTA SILVER",
+      GTA_SILVER_URL
     ),
 
     fetchJson(
@@ -113,21 +97,39 @@ export async function getMarketData() {
     throw new Error("Invalid gold ounce price received from Nerkh API");
   }
 
-  const silverRate = silverData.rates?.XAG;
+  const silverGram990 = Number(
+    silverData.prices?.gram_990
+  );
 
-  const silverOzUsd =
-    typeof silverRate === "object"
-      ? Number(silverRate?.rate)
-      : Number(silverRate);
+  const silverGram925 = Number(
+    silverData.prices?.gram_925
+  );
 
-  if (!Number.isFinite(silverOzUsd)) {
+  const silverOzUsd = Number(
+    silverData.prices?.troy_ounce_usd
+  );
+
+  const silverChangePercent = Number(
+    silverData.change_percent
+  );
+
+  if (!Number.isFinite(silverGram990)) {
     throw new Error(
-      "Invalid silver price received from CommodityPriceAPI"
+      "Invalid silver 990 price received from GTA Silver"
     );
   }
 
-  const silverGramUsd =
-    silverOzUsd / TROY_OUNCE_GRAMS;
+  if (!Number.isFinite(silverGram925)) {
+    throw new Error(
+      "Invalid silver 925 price received from GTA Silver"
+    );
+  }
+
+  if (!Number.isFinite(silverOzUsd)) {
+    throw new Error(
+      "Invalid silver ounce price received from GTA Silver"
+    );
+  }
 
   const usdtMarket =
     nobitexData.stats?.["usdt-rls"];
@@ -146,14 +148,10 @@ export async function getMarketData() {
     throw new Error("Invalid USDT/IRR price received from Nobitex");
   }
 
-  const silverGramRial = Math.round(
-    silverGramUsd * usdtRial
-  );
-
   return {
     available: true,
 
-    currency: "IRR",
+    currency: "IRT",
 
     dollar: {
       iran: dollarRial,
@@ -181,13 +179,25 @@ export async function getMarketData() {
 
     silver: {
       usd: silverOzUsd,
-      gramUsd: silverGramUsd,
 
-      iran: silverGramRial,
-      toman: Math.round(silverGramRial / 10),
+      gram990: silverGram990,
+      gram925: silverGram925,
+
+      toman990: silverGram990,
+      toman925: silverGram925,
+
+      iran: silverGram990,
+
+      changePercent: Number.isFinite(silverChangePercent)
+        ? silverChangePercent
+        : null,
+
+      source: "GTA Silver",
+      sourceUrl: "https://gtasilver.com/silver-price",
     },
 
-    updatedAt: new Date().toISOString(),
+    updatedAt:
+      silverData.updated_at ||
+      new Date().toISOString(),
   };
 }
-

@@ -1,4 +1,4 @@
-import bcrypt from 'bcryptjs';
+﻿import bcrypt from 'bcryptjs';
 import { query, withTransaction } from '../config/db.js';
 import { env } from '../config/env.js';
 import {
@@ -280,7 +280,7 @@ export async function sendOtp(req, res, next) {
       purpose = 'verify_mobile',
     } = req.body;
 
-    if (!env.meliPayamak.isConfigured) {
+    if (!env.smsIr.isConfigured) {
       throw new AppError(
         '????? ????? ????? ?? ??? ???? ????? ???? ???.',
         503,
@@ -413,3 +413,4 @@ export async function verifyOtp(req, res, next) {
     next(error);
   }
 }
+

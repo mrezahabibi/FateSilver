@@ -1,6 +1,9 @@
 
 import { FormEvent, useEffect, useState } from "react";
-import { submitContactForm } from "../../api/contact";
+import {
+  sendConsultationOtp,
+  verifyConsultation,
+} from "../../api/contact";
 import { ApiError } from "../../api/client";
 import { ContactFormValues } from "../../types/contact";
 import { Product } from "../../types/product";
@@ -40,6 +43,12 @@ export function ContactForm({
 
   const [submitting, setSubmitting] = useState(false);
 
+  const [otpStep, setOtpStep] = useState(false);
+
+  const [otpCode, setOtpCode] = useState("");
+
+  const [otpSubmitting, setOtpSubmitting] = useState(false);
+
   const [successMessage, setSuccessMessage] = useState<
     string | null
   >(null);
@@ -53,6 +62,8 @@ export function ContactForm({
     setFieldErrors({});
     setGeneralError(null);
     setSuccessMessage(null);
+    setOtpStep(false);
+    setOtpCode("");
   }, [presetProduct]);
 
   function updateField<K extends keyof ContactFormValues>(
@@ -106,16 +117,11 @@ export function ContactForm({
     setSuccessMessage(null);
 
     try {
-      const response = await submitContactForm(values);
+      await sendConsultationOtp(values);
 
-      setSuccessMessage(
-        response.message ||
-          "درخواست شما با موفقیت ثبت شد."
-      );
-
-      setValues(createInitialValues());
-
-      onSuccess?.();
+      setOtpStep(true);
+      setOtpCode("");
+      setGeneralError(null);
     } catch (error: unknown) {
       if (error instanceof ApiError) {
         const validationErrors = getValidationErrors(
@@ -136,6 +142,100 @@ export function ContactForm({
     } finally {
       setSubmitting(false);
     }
+  }
+
+  async function handleVerifyOtp(
+    event: FormEvent<HTMLFormElement>
+  ) {
+    event.preventDefault();
+
+    if (otpSubmitting) {
+      return;
+    }
+
+    setOtpSubmitting(true);
+    setGeneralError(null);
+    setFieldErrors({});
+
+    try {
+      const response = await verifyConsultation(
+        values,
+        otpCode
+      );
+
+      setSuccessMessage(
+        response.message ||
+          "درخواست شما با موفقیت ثبت شد."
+      );
+
+      setOtpStep(false);
+      setOtpCode("");
+      setValues(createInitialValues());
+
+      onSuccess?.();
+    } catch (error: unknown) {
+      if (error instanceof ApiError) {
+        const validationErrors = getValidationErrors(
+          error.details
+        );
+
+        setFieldErrors(validationErrors);
+
+        setGeneralError(
+          error.message ||
+            "کد تأیید نامعتبر است."
+        );
+      } else {
+        setGeneralError(
+          "ارتباط با سرور برقرار نشد. لطفاً دوباره تلاش کنید."
+        );
+      }
+    } finally {
+      setOtpSubmitting(false);
+    }
+  }
+
+  async function handleResendOtp() {
+    if (submitting || otpSubmitting) {
+      return;
+    }
+
+    setSubmitting(true);
+    setGeneralError(null);
+    setFieldErrors({});
+    setOtpCode("");
+
+    try {
+      await sendConsultationOtp(values);
+
+      setGeneralError(null);
+    } catch (error: unknown) {
+      if (error instanceof ApiError) {
+        const validationErrors = getValidationErrors(
+          error.details
+        );
+
+        setFieldErrors(validationErrors);
+
+        setGeneralError(
+          error.message ||
+            "ارسال مجدد کد انجام نشد."
+        );
+      } else {
+        setGeneralError(
+          "ارتباط با سرور برقرار نشد. لطفاً دوباره تلاش کنید."
+        );
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function handleBackToForm() {
+    setOtpStep(false);
+    setOtpCode("");
+    setGeneralError(null);
+    setFieldErrors({});
   }
 
   if (successMessage) {
@@ -161,12 +261,130 @@ export function ContactForm({
           onClick={() => {
             setSuccessMessage(null);
             setValues(createInitialValues());
+            setOtpStep(false);
+            setOtpCode("");
+            setGeneralError(null);
+            setFieldErrors({});
           }}
           className="mt-2 text-xs text-silver-400 transition hover:text-silver-100"
         >
           ارسال درخواست جدید
         </button>
       </div>
+    );
+  }
+
+  if (otpStep) {
+    return (
+      <form
+        onSubmit={handleVerifyOtp}
+        noValidate
+        dir="rtl"
+        className="space-y-5"
+      >
+        <div className="rounded-xl border border-white/10 bg-ink-950/40 px-5 py-5 text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-silver-300/20 bg-silver-300/5 text-xl text-silver-200">
+            #
+          </div>
+
+          <h3 className="text-base font-semibold text-silver-100">
+            تأیید شماره موبایل
+          </h3>
+
+          <p className="mt-2 text-xs leading-6 text-silver-500">
+            کد تأیید ۶ رقمی به شماره زیر ارسال شد:
+          </p>
+
+          <p
+            dir="ltr"
+            className="mt-2 text-sm font-semibold tracking-wider text-silver-200"
+          >
+            {values.phone}
+          </p>
+        </div>
+
+        <div>
+          <label
+            htmlFor="contact-otp"
+            className="mb-2 block text-xs text-silver-400"
+          >
+            کد تأیید
+          </label>
+
+          <input
+            id="contact-otp"
+            type="text"
+            dir="ltr"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            value={otpCode}
+            onChange={(event) => {
+              const value = event.target.value
+                .replace(/\D/g, "")
+                .slice(0, 6);
+
+              setOtpCode(value);
+              setGeneralError(null);
+
+              setFieldErrors((previous) => {
+                const next = { ...previous };
+                delete next.code;
+                return next;
+              });
+            }}
+            className="w-full rounded-xl border border-white/10 bg-ink-950/50 px-4 py-4 text-center text-lg tracking-[0.5em] text-silver-100 outline-none transition focus:border-silver-300/60"
+            placeholder="------"
+          />
+
+          {fieldErrors.code && (
+            <p className="mt-1.5 text-xs text-red-400">
+              {fieldErrors.code}
+            </p>
+          )}
+        </div>
+
+        {generalError && (
+          <div className="rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-3 text-xs leading-6 text-red-400">
+            {generalError}
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={
+            otpSubmitting ||
+            otpCode.length !== 6
+          }
+          className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {otpSubmitting
+            ? "در حال بررسی..."
+            : "تأیید و ثبت درخواست"}
+        </button>
+
+        <div className="flex items-center justify-between gap-4 pt-1">
+          <button
+            type="button"
+            onClick={handleBackToForm}
+            disabled={otpSubmitting || submitting}
+            className="text-xs text-silver-400 transition hover:text-silver-100 disabled:opacity-50"
+          >
+            ویرایش اطلاعات
+          </button>
+
+          <button
+            type="button"
+            onClick={handleResendOtp}
+            disabled={otpSubmitting || submitting}
+            className="text-xs text-silver-400 transition hover:text-silver-100 disabled:opacity-50"
+          >
+            {submitting
+              ? "در حال ارسال..."
+              : "ارسال مجدد کد"}
+          </button>
+        </div>
+      </form>
     );
   }
 
@@ -360,15 +578,17 @@ export function ContactForm({
           {generalError}
         </div>
       )}
+
       <button
         type="submit"
         disabled={submitting}
         className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-60"
       >
         {submitting
-          ? "در حال ارسال..."
+          ? "در حال ارسال کد..."
           : "ارسال درخواست"}
       </button>
     </form>
   );
 }
+

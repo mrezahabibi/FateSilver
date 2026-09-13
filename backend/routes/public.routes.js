@@ -1,7 +1,8 @@
-import { Router } from 'express';
+﻿import { Router } from 'express';
 import * as publicController from '../controllers/public.controller.js';
 import * as contactController from '../controllers/contact.controller.js';
-import { validateContactRequest } from '../validators/contact.validator.js';
+import { validateConsultationRequest, validateConsultationOtp } from '../validators/consultation.validator.js';
+import { otpLimiter, authLimiter } from '../middleware/rateLimiter.js';
 
 const router = Router();
 
@@ -22,7 +23,20 @@ router.get('/prices', publicController.getSilverPrices);
 // Publicly visible notification feed (titles/metadata only, no per-user state)
 router.get('/notifications', publicController.listPublicNotifications);
 
-// Lead generation — the core conversion action of the whole site
-router.post('/contact', validateContactRequest, contactController.submitContactRequest);
+// Consultation — mobile OTP verification required
+router.post(
+  '/contact/send-otp',
+  otpLimiter,
+  validateConsultationRequest,
+  contactController.sendConsultationOtpRequest
+);
+
+router.post(
+  '/contact/verify',
+  authLimiter,
+  validateConsultationRequest,
+  validateConsultationOtp,
+  contactController.verifyConsultation
+);
 
 export default router;

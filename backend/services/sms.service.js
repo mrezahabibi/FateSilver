@@ -1,48 +1,49 @@
+﻿import { randomInt } from "node:crypto";
+import { Smsir } from "smsir-js";
 import { env } from "../config/env.js";
 
 export async function sendOtpSms(mobile) {
-  if (!env.meliPayamak.isConfigured) {
-    throw new Error("MeliPayamak OTP service is not configured");
+  if (!env.smsIr.isConfigured) {
+    throw new Error("SMS.ir OTP service is not configured");
   }
 
-  const response = await fetch(env.meliPayamak.otpUrl, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      to: mobile,
-    }),
-  });
+  const code = String(randomInt(100000, 1000000));
 
-  const text = await response.text();
-
-  console.log(`[SMS] MeliPayamak: HTTP ${response.status}`);
-
-  if (!response.ok) {
-    console.error("[SMS] ERROR:", text);
-    throw new Error(
-      `MeliPayamak OTP failed: HTTP ${response.status}`
-    );
-  }
-
-  let data;
+  const smsir = new Smsir(env.smsIr.apiKey);
 
   try {
-    data = JSON.parse(text);
-  } catch {
-    throw new Error("Invalid JSON response from MeliPayamak OTP service");
-  }
+    const response = await smsir.SendVerifyCode(
+      mobile,
+      Number(env.smsIr.otpTemplateId),
+      [
+        {
+          Name: "CODE",
+          Value: code,
+        },
+      ]
+    );
 
-  if (!data.code) {
+    console.log(
+      `[SMS] SMS.ir OTP: HTTP ${response.status} RESPONSE: ${JSON.stringify(response.data)}`
+    );
+
+    return {
+      success: true,
+      code,
+      status: response.data?.status ?? null,
+    };
+  } catch (error) {
+    const status = error?.response?.status;
+    const data = error?.response?.data;
+
+    console.error(
+      `[SMS] SMS.ir OTP failed${status ? `: HTTP ${status}` : ""}`,
+      data || error.message
+    );
+
     throw new Error(
-      data.status || "MeliPayamak did not return an OTP code"
+      `SMS.ir OTP failed${status ? `: HTTP ${status}` : ""}`
     );
   }
-
-  return {
-    success: true,
-    code: String(data.code),
-    status: data.status || null,
-  };
 }
+

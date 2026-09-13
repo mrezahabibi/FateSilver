@@ -1,4 +1,4 @@
-
+﻿
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -116,21 +116,26 @@ export const env = {
     ),
   },
 
-  meliPayamak: {
-    username: optional('MELIPAYAMAK_USERNAME'),
-    password: optional('MELIPAYAMAK_PASSWORD'),
-    senderNumber: optional('MELIPAYAMAK_SENDER_NUMBER'),
-    otpTemplateId: optional('MELIPAYAMAK_OTP_TEMPLATE_ID'),
-
-    apiBaseUrl: optional(
-      'MELIPAYAMAK_API_BASE_URL',
-      'https://console.melipayamak.com'
+  smsIr: {
+    apiKey: optional('SMSIR_API_KEY'),
+    adminApiKey: optional('SMSIR_ADMIN_API_KEY'),
+    otpTemplateId: optionalInt(
+      'SMSIR_OTP_TEMPLATE_ID',
+      0
     ),
 
-    otpUrl: optional('MELIPAYAMAK_OTP_URL'),
+    adminMobile: optional('SMSIR_ADMIN_MOBILE'),
+
+    adminTemplateId: optionalInt(
+      'SMSIR_ADMIN_TEMPLATE_ID',
+      0
+    ),
 
     get isConfigured() {
-      return Boolean(this.otpUrl);
+      return Boolean(
+        this.apiKey &&
+        this.otpTemplateId
+      );
     },
   },
 
@@ -195,4 +200,7 @@ export const env = {
     ),
   },
 };
+
+
+
 
