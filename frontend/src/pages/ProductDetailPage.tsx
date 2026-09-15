@@ -15,7 +15,7 @@ export default function ProductDetailPage() {
 
   useEffect(() => {
     if (!id) {
-      setError("شناسه محصول معتبر نیست.");
+      setError("Ø´Ù†Ø§Ø³Ù‡ Ù…Ø­ØµÙˆÙ„ Ù…Ø¹ØªØ¨Ø± Ù†ÛŒØ³Øª.");
       setLoading(false);
       return;
     }
@@ -36,7 +36,7 @@ export default function ProductDetailPage() {
         setError(
           err instanceof ApiError
             ? err.message
-            : "دریافت اطلاعات محصول با خطا مواجه شد.",
+            : "Ø¯Ø±ÛŒØ§ÙØª Ø§Ø·Ù„Ø§Ø¹Ø§Øª Ù…Ø­ØµÙˆÙ„ Ø¨Ø§ Ø®Ø·Ø§ Ù…ÙˆØ§Ø¬Ù‡ Ø´Ø¯.",
         );
       })
       .finally(() => {
@@ -52,14 +52,14 @@ export default function ProductDetailPage() {
 
   useEffect(() => {
     if (!product) {
-      document.title = "محصولات نقره | FateSilver";
+      document.title = "Ù…Ø­ØµÙˆÙ„Ø§Øª Ù†Ù‚Ø±Ù‡ | FateSilver";
       return;
     }
 
     const title = `${product.name} | FateSilver`;
     const description =
       product.description ||
-      `${product.name} از محصولات نقره FateSilver با تمرکز بر اصالت و کیفیت.`;
+      `${product.name} Ø§Ø² Ù…Ø­ØµÙˆÙ„Ø§Øª Ù†Ù‚Ø±Ù‡ FateSilver Ø¨Ø§ ØªÙ…Ø±Ú©Ø² Ø¨Ø± Ø§ØµØ§Ù„Øª Ùˆ Ú©ÛŒÙÛŒØª.`;
 
     document.title = title;
 
@@ -103,8 +103,87 @@ export default function ProductDetailPage() {
 
     canonical.setAttribute("href", window.location.href);
 
+    const structuredDataId = "fatesilver-product-structured-data";
+
+    document.getElementById(structuredDataId)?.remove();
+
+    const productUrl = window.location.href;
+    const productImage = product.image
+      ? new URL(product.image, window.location.origin).href
+      : undefined;
+
+    const productSchema: Record<string, unknown> = {
+      "@type": "Product",
+      "@id": `${productUrl}#product`,
+      "name": product.name,
+      "description": description,
+      "url": productUrl,
+      "brand": {
+        "@type": "Brand",
+        "name": "FateSilver"
+      },
+      "category": product.category || "محصولات نقره",
+      "material": "Silver"
+    };
+
+    if (productImage) {
+      productSchema.image = [productImage];
+    }
+
+    if (product.weight !== undefined && product.weight !== null) {
+      productSchema.weight = {
+        "@type": "QuantitativeValue",
+        "value": Number(product.weight),
+        "unitCode": "GRM"
+      };
+    }
+
+    if (product.purity) {
+      productSchema.additionalProperty = [
+        {
+          "@type": "PropertyValue",
+          "name": "عیار",
+          "value": String(product.purity)
+        }
+      ];
+    }
+
+    const breadcrumbSchema = {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "FateSilver",
+          "item": "https://fatesilver.ir/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "محصولات نقره",
+          "item": "https://fatesilver.ir/products"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": product.name,
+          "item": productUrl
+        }
+      ]
+    };
+
+    const structuredDataScript = document.createElement("script");
+    structuredDataScript.id = structuredDataId;
+    structuredDataScript.type = "application/ld+json";
+    structuredDataScript.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@graph": [productSchema, breadcrumbSchema]
+    });
+
+    document.head.appendChild(structuredDataScript);
+
     return () => {
-      document.title = "FateSilver | مرجع تخصصی نقره و محصولات نقره‌ای";
+      document.title = "FateSilver | Ù…Ø±Ø¬Ø¹ ØªØ®ØµØµÛŒ Ù†Ù‚Ø±Ù‡ Ùˆ Ù…Ø­ØµÙˆÙ„Ø§Øª Ù†Ù‚Ø±Ù‡â€ŒØ§ÛŒ";
     };
   }, [product]);
 
@@ -129,15 +208,15 @@ export default function ProductDetailPage() {
       >
         <div className="text-center">
           <h1 className="mb-4 text-2xl font-bold text-silver-50">
-            محصول پیدا نشد
+            Ù…Ø­ØµÙˆÙ„ Ù¾ÛŒØ¯Ø§ Ù†Ø´Ø¯
           </h1>
 
           <p className="mb-6 text-sm text-silver-500">
-            {error || "محصول موردنظر در دسترس نیست."}
+            {error || "Ù…Ø­ØµÙˆÙ„ Ù…ÙˆØ±Ø¯Ù†Ø¸Ø± Ø¯Ø± Ø¯Ø³ØªØ±Ø³ Ù†ÛŒØ³Øª."}
           </p>
 
           <Link to="/products" className="btn-primary inline-block">
-            بازگشت به محصولات
+            Ø¨Ø§Ø²Ú¯Ø´Øª Ø¨Ù‡ Ù…Ø­ØµÙˆÙ„Ø§Øª
           </Link>
         </div>
       </main>
@@ -155,7 +234,7 @@ export default function ProductDetailPage() {
             to="/products"
             className="mb-8 inline-flex items-center text-sm text-silver-500 transition hover:text-silver-200"
           >
-            ← بازگشت به محصولات
+            â† Ø¨Ø§Ø²Ú¯Ø´Øª Ø¨Ù‡ Ù…Ø­ØµÙˆÙ„Ø§Øª
           </Link>
 
           <article className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
@@ -197,25 +276,25 @@ export default function ProductDetailPage() {
 
                 <div className="mb-8 grid grid-cols-2 gap-4 rounded-xl border border-white/10 bg-ink-950/40 p-5 sm:grid-cols-3">
                   <div>
-                    <p className="text-xs text-silver-500">وزن</p>
+                    <p className="text-xs text-silver-500">ÙˆØ²Ù†</p>
                     <p className="mt-2 font-semibold text-silver-100">
-                      {product.weight ?? "—"} گرم
+                      {product.weight ?? "â€”"} Ú¯Ø±Ù…
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-xs text-silver-500">عیار</p>
+                    <p className="text-xs text-silver-500">Ø¹ÛŒØ§Ø±</p>
                     <p className="mt-2 font-semibold text-silver-100">
-                      {product.purity || "—"}
+                      {product.purity || "â€”"}
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-xs text-silver-500">وضعیت</p>
+                    <p className="text-xs text-silver-500">ÙˆØ¶Ø¹ÛŒØª</p>
                     <p className="mt-2 font-semibold text-silver-100">
                       {product.active
-                        ? "موجود برای استعلام"
-                        : "غیرفعال"}
+                        ? "Ù…ÙˆØ¬ÙˆØ¯ Ø¨Ø±Ø§ÛŒ Ø§Ø³ØªØ¹Ù„Ø§Ù…"
+                        : "ØºÛŒØ±ÙØ¹Ø§Ù„"}
                     </p>
                   </div>
                 </div>
@@ -224,7 +303,7 @@ export default function ProductDetailPage() {
                   Object.keys(product.specifications).length > 0 && (
                     <div className="mb-8">
                       <h2 className="mb-4 text-sm font-semibold text-silver-100">
-                        مشخصات فنی
+                        Ù…Ø´Ø®ØµØ§Øª ÙÙ†ÛŒ
                       </h2>
 
                       <ul className="space-y-3">
@@ -246,9 +325,9 @@ export default function ProductDetailPage() {
                   )}
 
                 <p className="mb-6 text-xs leading-6 text-silver-600">
-                  فیت‌سیلور امکان خرید آنلاین یا پرداخت اینترنتی ندارد.
-                  برای دریافت اطلاعات بیشتر و استعلام قیمت، فرم درخواست
-                  اطلاعات را تکمیل کنید.
+                  ÙÛŒØªâ€ŒØ³ÛŒÙ„ÙˆØ± Ø§Ù…Ú©Ø§Ù† Ø®Ø±ÛŒØ¯ Ø¢Ù†Ù„Ø§ÛŒÙ† ÛŒØ§ Ù¾Ø±Ø¯Ø§Ø®Øª Ø§ÛŒÙ†ØªØ±Ù†ØªÛŒ Ù†Ø¯Ø§Ø±Ø¯.
+                  Ø¨Ø±Ø§ÛŒ Ø¯Ø±ÛŒØ§ÙØª Ø§Ø·Ù„Ø§Ø¹Ø§Øª Ø¨ÛŒØ´ØªØ± Ùˆ Ø§Ø³ØªØ¹Ù„Ø§Ù… Ù‚ÛŒÙ…ØªØŒ ÙØ±Ù… Ø¯Ø±Ø®ÙˆØ§Ø³Øª
+                  Ø§Ø·Ù„Ø§Ø¹Ø§Øª Ø±Ø§ ØªÚ©Ù…ÛŒÙ„ Ú©Ù†ÛŒØ¯.
                 </p>
 
                 <button
@@ -256,7 +335,7 @@ export default function ProductDetailPage() {
                   onClick={() => setContactOpen(true)}
                   className="btn-primary w-full"
                 >
-                  درخواست اطلاعات بیشتر
+                  Ø¯Ø±Ø®ÙˆØ§Ø³Øª Ø§Ø·Ù„Ø§Ø¹Ø§Øª Ø¨ÛŒØ´ØªØ±
                 </button>
               </div>
             </div>
