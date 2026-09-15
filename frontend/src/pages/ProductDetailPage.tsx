@@ -13,6 +13,21 @@ export default function ProductDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [contactOpen, setContactOpen] = useState(false);
 
+  const productImageUrl =
+    product?.slug === "silver-shot-10g"
+      ? "/images/products/Silver-10g.jpg"
+      : product?.slug === "silver-shot-50g"
+        ? "/images/products/Silver-50g.png"
+        : product?.slug === "silver-shot-100g"
+          ? "/images/products/Silver-100g.png"
+          : product?.slug === "silver-shot-250g"
+            ? "/images/products/Silver-250g.png"
+            : product?.slug?.startsWith("silver-bar-")
+              ? `/images/products/${product.slug}.png`
+              : product?.image
+                ? new URL(product.image, window.location.origin).href
+                : undefined;
+
   useEffect(() => {
     if (!id) {
       setError("شناسه محصول معتبر نیست.");
@@ -240,10 +255,10 @@ export default function ProductDetailPage() {
           <article className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
             <div className="grid lg:grid-cols-2">
               <div className="relative min-h-[360px] bg-ink-800 sm:min-h-[500px]">
-                {product.image ? (
+                {productImageUrl ? (
                   <div className="flex h-full min-h-[360px] w-full items-center justify-center p-8 sm:min-h-[500px]">
                     <img
-                      src={product.image}
+                      src={productImageUrl}
                       alt={product.name}
                       className="max-h-[460px] max-w-full object-contain"
                     />
