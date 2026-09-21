@@ -122,6 +122,19 @@ export default function Footer() {
                 <span dir="ltr">{CONTACT.telegram}</span>
               </a>
 
+              <a
+                referrerPolicy="origin"
+                target="_blank"
+                href="https://trustseal.enamad.ir/?id=7428505&Code=6fRLMVuDwGrdOw5JPKZtqbGcgm5teZSE"
+              >
+                <img
+                  referrerPolicy="origin"
+                  src="https://trustseal.enamad.ir/logo.aspx?id=7428505&Code=6fRLMVuDwGrdOw5JPKZtqbGcgm5teZSE"
+                  alt=""
+                  style={{ cursor: "pointer" }}
+                  code="6fRLMVuDwGrdOw5JPKZtqbGcgm5teZSE"
+                />
+              </a>
               <p className="pt-3 text-xs leading-6 text-silver-500">
                 این وب‌سایت در حال حاضر صرفاً جهت معرفی محصولات و ارائه اطلاعات
                 بازار فعالیت می‌کند و خرید آنلاین در آن انجام نمی‌شود.
