@@ -5,19 +5,19 @@ const { Pool } = pg;
 
 export const pool = new Pool({
   connectionString: env.databaseUrl,
-  ssl: env.isProduction ? { rejectUnauthorized: false } : false,
+  ssl: false,
   max: 10,
   idleTimeoutMillis: 30000,
 });
 
 pool.on('error', (err) => {
   // A idle client error should never crash the whole process.
-   
+
   console.error('Unexpected PostgreSQL pool error:', err);
 });
 
 /**
- * Thin query helper. Always use parameterized queries ($1, $2, ...) —
+ * Thin query helper. Always use parameterized queries ($1, $2, ...) â€”
  * never string-interpolate user input into SQL.
  */
 export async function query(text, params = []) {

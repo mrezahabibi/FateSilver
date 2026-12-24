@@ -8,6 +8,7 @@ export interface Product {
   weightGrams?: number | null;
   purity?: string | null;
   category?: string;
+  categoryId?: string;
   description?: string;
   specifications?: Record<string, string>;
   active?: boolean;

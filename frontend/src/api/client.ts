@@ -34,16 +34,22 @@ const GENERIC_SERVER_MESSAGE =
 
 async function request<T>(
   path: string,
-  init?: RequestInit
+  init?: RequestInit,
 ): Promise<T> {
   let response: Response;
+
+  const isFormData = init?.body instanceof FormData;
 
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
       headers: {
-        "Content-Type": "application/json; charset=utf-8",
         Accept: "application/json",
+        ...(isFormData
+          ? {}
+          : {
+              "Content-Type": "application/json; charset=utf-8",
+            }),
         ...(init?.headers ?? {}),
       },
       credentials: "include",
@@ -92,6 +98,23 @@ export const apiClient = {
   post: <T>(path: string, data: unknown) =>
     request<T>(path, {
       method: "POST",
-      body: JSON.stringify(data),
+      body: data instanceof FormData ? data : JSON.stringify(data),
+    }),
+
+  put: <T>(path: string, data: unknown) =>
+    request<T>(path, {
+      method: "PUT",
+      body: data instanceof FormData ? data : JSON.stringify(data),
+    }),
+
+  patch: <T>(path: string, data: unknown) =>
+    request<T>(path, {
+      method: "PATCH",
+      body: data instanceof FormData ? data : JSON.stringify(data),
+    }),
+
+  delete: <T>(path: string) =>
+    request<T>(path, {
+      method: "DELETE",
     }),
 };

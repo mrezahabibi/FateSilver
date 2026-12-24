@@ -7,7 +7,7 @@ import { ProductsShowcase } from "../components/sections/ProductsShowcase";
 import { SilverEducation } from "../components/sections/SilverEducation";
 import { InvestmentTypes } from "../components/sections/InvestmentTypes";
 import { MarketInfo } from "../components/sections/MarketInfo";
-import { NewsSection } from "../components/sections/NewsSection";
+import NewsSection from "../components/sections/NewsSection";
 import { ContactSection } from "../components/sections/ContactSection";
 import { ContactModal } from "../components/contact/ContactModal";
 import { Product } from "../types/product";
@@ -58,4 +58,3 @@ export default function HomePage() {
     </div>
   );
 }
-

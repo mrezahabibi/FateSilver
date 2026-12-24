@@ -27,6 +27,8 @@ export default {
         },
       },
       fontFamily: {
+        body: ["Vazirmatn", "Tahoma", "sans-serif"],
+        display: ["Vazirmatn", "Tahoma", "sans-serif"],
         vazir: ["Vazirmatn", "Tahoma", "sans-serif"],
       },
       backgroundImage: {

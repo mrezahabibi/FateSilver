@@ -1,5 +1,6 @@
-﻿import { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useProducts } from "../../hooks/useProducts";
+import { useCategories } from "../../hooks/useCategories";
 import { SectionHeading } from "../ui/SectionHeading";
 import { Spinner } from "../ui/Spinner";
 import { ErrorState } from "../ui/ErrorState";
@@ -8,31 +9,23 @@ import { ProductCard } from "../products/ProductCard";
 import { ProductDetailModal } from "../products/ProductDetailModal";
 import { Product } from "../../types/product";
 
-const CATEGORY_FILTERS = [
-  { label: "همه", value: "همه" },
-  { label: "شمش", value: "شمش" },
-  { label: "ساچمه", value: "ساچمه" },
-] as const;
-
 interface ProductsShowcaseProps {
   onRequestInfo: (product: Product) => void;
 }
 
 export function ProductsShowcase({ onRequestInfo }: ProductsShowcaseProps) {
-  const [category, setCategory] =
-    useState<(typeof CATEGORY_FILTERS)[number]["value"]>("همه");
+  const [category, setCategory] = useState<string>("all");
 
   const [selected, setSelected] = useState<Product | null>(null);
 
   const { items, loading, error } = useProducts(undefined, 50);
+  const { items: categories } = useCategories();
 
   const displayItems = useMemo(() => {
     const filtered =
-      category === "همه"
+      category === "all"
         ? items
-        : items.filter((product) =>
-            (product.category ?? "").includes(category),
-          );
+        : items.filter((product) => product.categoryId === category);
 
     return [...filtered].sort((a, b) => {
       const categoryOrder = (product: Product) => {
@@ -62,18 +55,30 @@ export function ProductsShowcase({ onRequestInfo }: ProductsShowcaseProps) {
         />
 
         <div className="mb-10 flex flex-wrap items-center justify-center gap-3">
-          {CATEGORY_FILTERS.map((filter) => (
+          <button
+            type="button"
+            onClick={() => setCategory("all")}
+            className={`rounded-full border px-5 py-2 text-xs font-medium transition-all duration-300 ${
+              category === "all"
+                ? "border-silver-100 bg-silver-sheen bg-[length:200%_auto] text-ink-950"
+                : "border-white/10 text-silver-400 hover:border-silver-300/40 hover:text-silver-100"
+            }`}
+          >
+            همه
+          </button>
+
+          {categories.map((filter) => (
             <button
-              key={filter.value}
+              key={filter.id}
               type="button"
-              onClick={() => setCategory(filter.value)}
+              onClick={() => setCategory(filter.id)}
               className={`rounded-full border px-5 py-2 text-xs font-medium transition-all duration-300 ${
-                category === filter.value
+                category === filter.id
                   ? "border-silver-100 bg-silver-sheen bg-[length:200%_auto] text-ink-950"
                   : "border-white/10 text-silver-400 hover:border-silver-300/40 hover:text-silver-100"
               }`}
             >
-              {filter.label}
+              {filter.name}
             </button>
           ))}
         </div>

@@ -23,7 +23,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (err) {
       // 401 just means "not logged in" — not an error worth surfacing.
       if (!(err instanceof ApiError && err.status === 401)) {
-        // eslint-disable-next-line no-console
         console.error('Failed to load current user:', err);
       }
       setUser(null);

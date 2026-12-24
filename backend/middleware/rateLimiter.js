@@ -9,6 +9,7 @@ export const generalLimiter = rateLimit({
   limit: env.rateLimit.maxRequests,
   standardHeaders: true,
   legacyHeaders: false,
+  skip: (req) => req.path === '/api/news' || req.path.startsWith('/api/news/'),
   message: { error: { code: 'RATE_LIMITED', message: 'تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی صبر کنید.' } },
 });
 

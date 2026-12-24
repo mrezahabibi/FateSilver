@@ -1,14 +1,27 @@
-import { Router } from 'express';
-import { notImplemented } from '../../controllers/notImplemented.js';
+import { Router } from "express";
+
+import {
+  listAdminNewsController,
+  getAdminNewsController,
+  createAdminNewsController,
+  updateAdminNewsController,
+  deleteAdminNewsController,
+  setAdminNewsStatusController,
+  setAdminNewsPublishedController,
+} from "../../admin/controllers/news.controller.js";
 
 const router = Router();
 
-const phase = 'Phase 3 — Products/News backend';
+router.get("/", listAdminNewsController);
+router.post("/", createAdminNewsController);
+router.get("/:id", getAdminNewsController);
+router.put("/:id", updateAdminNewsController);
 
-router.get('/', notImplemented(phase));
-router.post('/', notImplemented(phase));
-router.get('/:id', notImplemented(phase));
-router.put('/:id', notImplemented(phase));
-router.delete('/:id', notImplemented(phase));
+router.patch("/:id/status", setAdminNewsStatusController);
+
+// Legacy endpoint — temporarily kept for compatibility.
+router.patch("/:id/published", setAdminNewsPublishedController);
+
+router.delete("/:id", deleteAdminNewsController);
 
 export default router;

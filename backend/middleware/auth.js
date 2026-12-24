@@ -1,45 +1,197 @@
 import { AppError } from './errorHandler.js';
+import { env } from '../config/env.js';
+import { verifyAdminSession } from '../services/adminSession.service.js';
 
-/**
- * NOTE: This is the Phase-1 scaffold only. The real implementation
- * (Phase 4) will:
- *   - read the HttpOnly session cookie (env.session.cookieName)
- *   - hash it and look it up in `sessions` (not raw token in DB)
- *   - reject if expired/revoked, and refresh sliding expiry
- *   - attach req.user = { id, email, ... } from `profiles`
- *
- * Never trust any client-supplied header/body field for identity.
- * Identity is derived exclusively from the verified server-side session.
- */
 export async function requireUser(req, _res, next) {
   if (!req.session?.profileId) {
-    next(new AppError('برای دسترسی به این بخش باید وارد حساب کاربری خود شوید.', 401, 'UNAUTHENTICATED'));
+    next(new AppError('...', 401, 'UNAUTHENTICATED'));
     return;
   }
+
   next();
 }
 
-/**
- * Admin auth is two-stage: password auth grants a "pre-2FA" session that
- * cannot access any admin resource; only a session with is_2fa_verified
- * = true (Phase 4) is treated as authenticated here. This guard enforces
- * that distinction at the middleware layer so no individual controller
- * can accidentally skip it.
- */
-export async function requireAdmin(req, _res, next) {
-  if (!req.adminSession?.adminUserId || !req.adminSession?.is2faVerified) {
-    next(new AppError('دسترسی مدیریتی نیازمند ورود کامل (شامل تایید دو مرحله‌ای) است.', 401, 'ADMIN_UNAUTHENTICATED'));
-    return;
+export async function requireAdmin(req, res, next) {
+  try {
+    const token = req.cookies?.[env.session.adminCookieName];
+
+    if (!token) {
+      next(
+        new AppError(
+          '...',
+          401,
+          'ADMIN_UNAUTHENTICATED'
+        )
+      );
+      return;
+    }
+
+    const session = await verifyAdminSession(token);
+
+    if (!session || !session.is_2fa_verified) {
+      next(
+        new AppError(
+          '...',
+          401,
+          'ADMIN_UNAUTHENTICATED'
+        )
+      );
+      return;
+    }
+
+    res.cookie(env.session.adminCookieName, token, {
+      httpOnly: true,
+      secure: env.isProduction,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: env.session.adminMaxAgeMs,
+    });
+    req.adminSession = {
+      id: session.id,
+      adminUserId: session.admin_user_id,
+      is2faVerified: session.is_2fa_verified,
+      email: session.email,
+      displayName: session.display_name,
+      role: session.role,
+      mustChangePassword: session.must_change_password === true,
+    };
+
+    if (req.adminSession.mustChangePassword) {
+      next(
+        new AppError(
+          'ابتدا باید رمز عبور خود را تغییر دهید.',
+          403,
+          'ADMIN_PASSWORD_CHANGE_REQUIRED'
+        )
+      );
+      return;
+    }
+
+    next();
+  } catch (error) {
+    next(error);
   }
-  next();
+}
+
+export async function requireAdminSession(req, res, next) {
+  try {
+    const token = req.cookies?.[env.session.adminCookieName];
+
+    if (!token) {
+      next(
+        new AppError(
+          'احراز هویت انجام نشده است.',
+          401,
+          'ADMIN_UNAUTHENTICATED'
+        )
+      );
+      return;
+    }
+
+    const session = await verifyAdminSession(token);
+
+    if (!session || !session.is_2fa_verified) {
+      next(
+        new AppError(
+          'احراز هویت انجام نشده است.',
+          401,
+          'ADMIN_UNAUTHENTICATED'
+        )
+      );
+      return;
+    }
+
+    res.cookie(env.session.adminCookieName, token, {
+      httpOnly: true,
+      secure: env.isProduction,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: env.session.adminMaxAgeMs,
+    });
+    req.adminSession = {
+      id: session.id,
+      adminUserId: session.admin_user_id,
+      is2faVerified: session.is_2fa_verified,
+      email: session.email,
+      displayName: session.display_name,
+      role: session.role,
+      mustChangePassword: session.must_change_password === true,
+    };
+
+    next();
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function requireAdminSetupSession(req, _res, next) {
+  try {
+    const token = req.cookies?.[env.session.adminCookieName];
+
+    if (!token) {
+      next(
+        new AppError(
+          'احراز هویت انجام نشده است.',
+          401,
+          'ADMIN_UNAUTHENTICATED'
+        )
+      );
+      return;
+    }
+
+    const session = await verifyAdminSession(token);
+
+    if (!session) {
+      next(
+        new AppError(
+          'نشست احراز هویت معتبر نیست.',
+          401,
+          'ADMIN_UNAUTHENTICATED'
+        )
+      );
+      return;
+    }
+
+    if (session.is_2fa_verified) {
+      next(
+        new AppError(
+          'راه‌اندازی احراز هویت دومرحله‌ای برای این نشست مجاز نیست.',
+          403,
+          'ADMIN_2FA_SETUP_NOT_ALLOWED'
+        )
+      );
+      return;
+    }
+
+    req.adminSession = {
+      id: session.id,
+      adminUserId: session.admin_user_id,
+      is2faVerified: false,
+      email: session.email,
+      displayName: session.display_name,
+      role: session.role,
+      mustChangePassword: session.must_change_password === true,
+    };
+
+    next();
+  } catch (error) {
+    next(error);
+  }
 }
 
 export function requireAdminRole(...allowedRoles) {
   return (req, _res, next) => {
     if (!allowedRoles.includes(req.adminSession?.role)) {
-      next(new AppError('دسترسی شما برای انجام این عملیات کافی نیست.', 403, 'FORBIDDEN'));
+      next(
+        new AppError(
+          'دسترسی به این بخش مجاز نیست.',
+          403,
+          'FORBIDDEN'
+        )
+      );
       return;
     }
+
     next();
   };
 }

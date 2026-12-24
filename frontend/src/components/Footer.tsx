@@ -127,6 +127,21 @@ export default function Footer() {
                 بازار فعالیت می‌کند و خرید آنلاین در آن انجام نمی‌شود.
               </p>
 
+              <a
+                referrerPolicy="origin"
+                target="_blank"
+                href="https://trustseal.enamad.ir/?id=7428505&Code=6fRLMVuDwGrdOw5JPKZtqbGcgm5teZSE"
+              >
+                <img
+                  referrerPolicy="origin"
+                  src="https://trustseal.enamad.ir/logo.aspx?id=7428505&Code=6fRLMVuDwGrdOw5JPKZtqbGcgm5teZSE"
+                  alt="نماد اعتماد الکترونیکی"
+                  style={{ cursor: "pointer" }}
+                  code="6fRLMVuDwGrdOw5JPKZtqbGcgm5teZSE"
+                />
+              </a>
+
+
             </div>
           </div>
 

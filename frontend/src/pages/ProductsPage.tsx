@@ -1,27 +1,26 @@
-﻿import { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useCategories } from "../hooks/useCategories";
 import { Product } from "../types/product";
 import { ProductCard } from "../components/products/ProductCard";
 import { ProductDetailModal } from "../components/products/ProductDetailModal";
 import { ContactModal } from "../components/contact/ContactModal";
 import { useProducts } from "../hooks/useProducts";
 
-type CategoryFilter = "همه" | "شمش" | "ساچمه";
 
 export default function ProductsPage() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [contactProduct, setContactProduct] = useState<Product | null>(null);
   const [contactOpen, setContactOpen] = useState(false);
-  const [category, setCategory] = useState<CategoryFilter>("همه");
+  const [category, setCategory] = useState<string>("all");
 
   const { items, loading, error } = useProducts(undefined, 50);
+  const { items: categories } = useCategories();
 
   const filteredProducts = useMemo(() => {
     const filtered =
-      category === "همه"
+      category === "all"
         ? items
-        : items.filter((product) =>
-            (product.category ?? "").includes(category),
-          );
+        : items.filter((product) => product.categoryId === category);
 
     return [...filtered].sort((a, b) => {
       const categoryOrder = (product: Product) => {
@@ -74,18 +73,30 @@ export default function ProductsPage() {
         </section>
 
         <div className="mb-10 flex flex-wrap justify-center gap-3">
-          {(["همه", "شمش", "ساچمه"] as const).map((item) => (
+          <button
+            type="button"
+            onClick={() => setCategory("all")}
+            className={`rounded-xl border px-6 py-3 text-sm transition-all duration-300 ${
+              category === "all"
+                ? "border-silver-200/50 bg-silver-100 text-ink-950 shadow-lg"
+                : "border-white/10 bg-white/5 text-silver-400 hover:border-silver-300/30 hover:bg-white/10 hover:text-silver-100"
+            }`}
+          >
+            همه
+          </button>
+
+          {categories.map((item) => (
             <button
-              key={item}
+              key={item.id}
               type="button"
-              onClick={() => setCategory(item)}
+              onClick={() => setCategory(item.id)}
               className={`rounded-xl border px-6 py-3 text-sm transition-all duration-300 ${
-                category === item
+                category === item.id
                   ? "border-silver-200/50 bg-silver-100 text-ink-950 shadow-lg"
                   : "border-white/10 bg-white/5 text-silver-400 hover:border-silver-300/30 hover:bg-white/10 hover:text-silver-100"
               }`}
             >
-              {item}
+              {item.name}
             </button>
           ))}
         </div>

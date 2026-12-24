@@ -12,6 +12,12 @@ export default [
         process: "readonly",
         Buffer: "readonly",
         fetch: "readonly",
+        setInterval: "readonly",
+        setTimeout: "readonly",
+        clearTimeout: "readonly",
+        URL: "readonly",
+        AbortController: "readonly",
+        structuredClone: "readonly",
       },
     },
     rules: {

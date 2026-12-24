@@ -1,4 +1,4 @@
-﻿
+
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -65,29 +65,34 @@ export const env = {
 
   databaseUrl: required('DATABASE_URL'),
 
-  session: {
-    secret: required('SESSION_SECRET'),
+session: {
+  secret: required('SESSION_SECRET'),
 
-    cookieName: optional(
-      'SESSION_COOKIE_NAME',
-      'fatesilver_session'
-    ),
+  cookieName: optional(
+    'SESSION_COOKIE_NAME',
+    'fatesilver_session'
+  ),
 
-    maxAgeMs: optionalInt(
-      'SESSION_MAX_AGE_MS',
-      7 * 24 * 60 * 60 * 1000
-    ),
+  adminCookieName: optional(
+    'ADMIN_SESSION_COOKIE_NAME',
+    'fatesilver_admin_session'
+  ),
 
-    adminMaxAgeMs: optionalInt(
-      'ADMIN_SESSION_MAX_AGE_MS',
-      8 * 60 * 60 * 1000
-    ),
+  maxAgeMs: optionalInt(
+    'SESSION_MAX_AGE_MS',
+    7 * 24 * 60 * 60 * 1000
+  ),
 
-    adminPre2faTtlMs: optionalInt(
-      'ADMIN_PRE_2FA_TTL_MS',
-      5 * 60 * 1000
-    ),
-  },
+  adminMaxAgeMs: optionalInt(
+    'ADMIN_SESSION_MAX_AGE_MS',
+    8 * 60 * 60 * 1000
+  ),
+
+  adminPre2faTtlMs: optionalInt(
+    'ADMIN_PRE_2FA_TTL_MS',
+    5 * 60 * 1000
+  ),
+},
 
   bcryptSaltRounds: optionalInt(
     'BCRYPT_SALT_ROUNDS',
@@ -170,37 +175,21 @@ export const env = {
     },
   },
 
-  nerkh: {
-    apiCode: optional('NERKH_API_CODE'),
+  ratebox: {
+    apiToken: optional('RATEBOX_API_TOKEN'),
+    baseUrl: optional(
+      'RATEBOX_API_BASE_URL',
+      'https://api.ratebox.ir/apijsonv2.php'
+    ),
+    timeoutMs: optionalInt('RATEBOX_API_TIMEOUT_MS', 10000),
 
     get isConfigured() {
-      return Boolean(this.apiCode);
-    },
-  },
-
-  silverPrice: {
-    apiUrl: optional(
-      'COMMODITY_PRICE_API_URL',
-      'https://api.commoditypriceapi.com/v2/rates/latest?symbols=XAG'
-    ),
-
-    apiKey: optional(
-      'COMMODITY_PRICE_API_KEY'
-    ),
-
-    get isConfigured() {
-      return Boolean(this.apiKey);
+      return Boolean(this.apiToken);
     },
   },
 
   admin2fa: {
-    issuer: optional(
-      'ADMIN_2FA_ISSUER',
-      'FateSilver'
-    ),
-  },
+  issuer: optional('ADMIN_2FA_ISSUER', 'FateSilver'),
+  encryptionKey: required('ADMIN_2FA_ENCRYPTION_KEY'),
+},
 };
-
-
-
-

@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { fetchProducts } from "../api/products";
 import { ApiError } from "../api/client";
 import { Product } from "../types/product";
@@ -8,6 +8,7 @@ interface ApiProduct {
   name: string;
   slug: string;
   category?: string | null;
+  category_id?: string | null;
   weight_grams?: string | number | null;
   purity?: string | null;
   short_description?: string | null;
@@ -69,6 +70,7 @@ function mapProduct(product: ApiProduct): Product {
     purity: product.purity,
 
     category: product.category ?? undefined,
+    categoryId: product.category_id ?? undefined,
 
     description:
       product.description ??

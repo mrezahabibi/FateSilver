@@ -3,31 +3,61 @@ node_modules/
 frontend/node_modules/
 backend/node_modules/
 
-# Environment
+# Runtime configuration: only committed examples are allowed
 .env
-.env.local
-.env.*.local
+.env.*
 !.env.example
+**/.env
+**/.env.*
+!**/.env.example
 
-# Build output
-dist/
-build/
-frontend/dist/
-backend/dist/
+# Build output and coverage
+**/dist/
+**/build/
+coverage/
+
+# Local data, uploads, exports and archives
+backups/
+**/uploads/
+*.dump
+*.zip
+gta-silver.json
+
+# Local editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
 
 # Logs
 *.log
 npm-debug.log*
 logs/
 
-# Editor / OS
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
+# Temporary backups and old working copies
+*.bak
+*.bak*
+*.bak-*
+*.backup*
+*.encoding-bak
 
-# Test / coverage
-coverage/
+# Local admin/database inspection and one-off provider scripts
+/backend/add-password-policy.mjs
+/backend/check-*.mjs
+/backend/create-admin.mjs
+/backend/migrate-categories.js
+/backend/scripts/
+/backend/set-admin-identifier.mjs
+/backend/test-*.js
+/backend/test-*.mjs
+/check-admin-*.mjs
+/db-check.mjs
+/backfill-customers.mjs
+/migrate-customers.mjs
+/apply-security-center*.ps1
+/fix-security-center-tests-lint.ps1
 
-# Supabase local
-.supabase/
+# Legacy duplicate starter files and one-off deployment artifact
+/src/
+/frontend/prod.html
+/frontend/public/images/news/chk.jpg

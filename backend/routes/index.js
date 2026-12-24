@@ -2,8 +2,9 @@ import { Router } from 'express';
 import publicRoutes from './public.routes.js';
 import authRoutes from './auth.routes.js';
 import userRoutes from './user.routes.js';
-import adminRoutes from './admin/index.js';
+import adminRoutes from '../admin/routes/index.js';
 import marketRoutes from './market.routes.js';
+import pageViewsRoutes from './pageViews.routes.js';
 
 const router = Router();
 
@@ -16,9 +17,10 @@ router.use('/auth', authRoutes);
 router.use('/', publicRoutes);
 
 router.use('/market', marketRoutes);
+router.use('/page-views', pageViewsRoutes);
+router.use('/admin', adminRoutes);
 
 router.use('/', userRoutes);
 
-router.use('/admin', adminRoutes);
 
 export default router;
